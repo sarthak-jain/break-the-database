@@ -4,7 +4,7 @@
 Kill nodes, cut the network, freeze a leader mid-election — and try to make it
 lose a write it already told the client was saved.**
 
-🔗 **[Try to break it](https://CHANGE-ME.github.io/break-the-database/)**
+🔗 **[Try to break it](https://sarthak-jain.github.io/break-the-database/)**
 
 There are two replication modes. The first one loses your data in about four
 clicks, and that is the fun part. The second one should be unbreakable:
