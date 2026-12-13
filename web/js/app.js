@@ -1,4 +1,4 @@
-// Break My Database - browser front end.
+// Break The Database - browser front end.
 //
 // This file does three things and nothing else:
 //   1. drives the Rust simulation forward once per animation frame,
@@ -9,7 +9,7 @@
 // the clock, the packet loss and the safety checker all live in the .wasm.
 // The browser is a dumb terminal with nice fonts.
 
-import init, { Demo } from "../pkg/break_my_database.js";
+import init, { Demo } from "../pkg/break_the_database.js";
 
 const MODE_A = false;      // `quorumMode` argument to Demo
 const MODE_B = true;

@@ -1,10 +1,10 @@
-# Break My Database
+# Break The Database
 
 **A five-node replicated key-value store that runs entirely in a browser tab.
 Kill nodes, cut the network, freeze a leader mid-election — and try to make it
 lose a write it already told the client was saved.**
 
-🔗 **[Try to break it](https://CHANGE-ME.github.io/break-my-database/)**
+🔗 **[Try to break it](https://CHANGE-ME.github.io/break-the-database/)**
 
 There are two replication modes. The first one loses your data in about four
 clicks, and that is the fun part. The second one should be unbreakable:
@@ -631,7 +631,7 @@ wsl -d Ubuntu-24.04
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 curl https://rustwasm.github.io/wasm-pack/installer/init.sh -sSf | sh
 
-cd '/mnt/c/.../Break My Database - Rust'
+cd '/mnt/c/path/to/break-the-database'
 CARGO_TARGET_DIR=~/bmd-target cargo test
 ```
 

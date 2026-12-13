@@ -18,8 +18,8 @@
 //!     --test mode_b_is_safe -- --nocapture      # the real thing
 //! ```
 
-use break_my_database::cluster::{Fault, World, CLIENT, CLUSTER};
-use break_my_database::kv::{Mode, Role};
+use break_the_database::cluster::{Fault, World, CLIENT, CLUSTER};
+use break_the_database::kv::{Mode, Role};
 use rand::{Rng, SeedableRng};
 use rand_chacha::ChaCha8Rng;
 
@@ -38,7 +38,7 @@ fn seeds() -> u64 {
 /// sweep, the `inspect` example and the browser all agree on what a given
 /// seed means. A failing seed from CI has to open as the same run in the demo.
 fn chaos(seed: u64, rounds: usize) -> World {
-    break_my_database::chaos::run(Mode::Quorum, seed, rounds)
+    break_the_database::chaos::run(Mode::Quorum, seed, rounds)
 }
 
 /// Print everything needed to reproduce a failure, including a link that

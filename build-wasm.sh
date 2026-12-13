@@ -21,6 +21,6 @@ wasm-pack build --target web --out-dir web/pkg
 rm -f web/pkg/.gitignore
 
 echo
-echo "Built $(du -h web/pkg/break_my_database_bg.wasm | cut -f1) of WebAssembly."
+echo "Built $(du -h web/pkg/break_the_database_bg.wasm | cut -f1) of WebAssembly."
 echo "Serve it with:  python3 -m http.server 8731 --directory web"
 echo "Then open:      http://localhost:8731/"

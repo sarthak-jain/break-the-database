@@ -1,20 +1,20 @@
 {
-  "name": "break-my-database",
+  "name": "break-the-database",
   "type": "module",
   "description": "A 5-node replicated key-value store you can break from a browser tab.",
   "version": "0.1.0",
   "license": "MIT OR Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "https://github.com/CHANGE-ME/break-my-database"
+    "url": "https://github.com/CHANGE-ME/break-the-database"
   },
   "files": [
-    "break_my_database_bg.wasm",
-    "break_my_database.js",
-    "break_my_database.d.ts"
+    "break_the_database_bg.wasm",
+    "break_the_database.js",
+    "break_the_database.d.ts"
   ],
-  "main": "break_my_database.js",
-  "types": "break_my_database.d.ts",
+  "main": "break_the_database.js",
+  "types": "break_the_database.d.ts",
   "sideEffects": [
     "./snippets/*"
   ],

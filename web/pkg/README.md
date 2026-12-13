@@ -1,14 +1,20 @@
-# Break My Database
+# Break The Database
 
 **A five-node replicated key-value store that runs entirely in a browser tab.
 Kill nodes, cut the network, freeze a leader mid-election — and try to make it
 lose a write it already told the client was saved.**
 
-🔗 **[Try to break it](https://CHANGE-ME.github.io/break-my-database/)**
+🔗 **[Try to break it](https://CHANGE-ME.github.io/break-the-database/)**
 
 There are two replication modes. The first one loses your data in about four
-clicks, and that is the fun part. The second one should be unbreakable, and
-that claim is re-tested against 100,000 random fault schedules.
+clicks, and that is the fun part. The second one should be unbreakable:
+
+```
+mode B: 100,000 random fault schedules
+        11,945,210 acknowledged writes
+         2,435,843 operations with an unknown outcome
+                 0 safety violations
+```
 
 If you do break the safe one, the page turns red, tells you exactly what went
 wrong, and hands you a link that reproduces it precisely. That link is a
@@ -463,8 +469,32 @@ BMD_SEEDS=100000 cargo test --release \
     --test mode_b_is_safe -- --nocapture    # the number that backs the claim
 ```
 
+The full run, on one laptop core under WSL2:
+
+```
+mode B: 100000 seeds, 11945210 acknowledged writes,
+        2435843 unknown outcomes, 0 violations
+test result: ok. 7 passed; 0 failed. finished in 338.24s
+```
+
 On failure it prints the seed *and* the replay payload, so a sweep failure
-opens directly in the browser demo as the exact run that broke.
+opens directly in the browser demo as the exact run that broke. That is not
+hypothetical — the sweep caught seed 89898 on its first full run, and
+`cargo run --release --example inspect -- 89898` printed the schedule, every
+replica's term and log, and the violation in one screen:
+
+```
+  node role         term    log  commit   value  state
+  0    leader          1     56      53      43  CRASHED
+  1    follower       81     56      53      43  running
+  2    follower       82     28      28      21  running  <-- disagrees
+  3    candidate      53     53      53      43  CRASHED
+  4    candidate      82     53      53      43  running
+```
+
+Two candidates and no leader: the cluster was still mid-election, so of
+course node 2 had not been caught up yet. That was a bug in the *settle
+detector*, not the protocol — see below.
 
 Two guards stop the suite from quietly becoming a no-op:
 
@@ -483,9 +513,9 @@ wasm32-unknown-unknown`, so the browser bundle cannot silently stop compiling.
 ## Bugs I found building this
 
 Kept as I went, because in interviews the bug story is the part people
-remember. All of these were found by tests, and three were in the *checker*
-rather than the protocols — which is its own lesson about what "verified"
-means.
+remember. All five were found by tests, and **three were in the checker
+rather than in either protocol** — which is its own lesson about what
+"verified" means.
 
 **1. The share link reproduced a different run.**
 Faults were replayed when the virtual clock passed the recorded time. But many
@@ -516,11 +546,21 @@ replication ships *later* — so writes now queue and drain on the heartbeat.
 **Modelling the timing wrong made a broken protocol look correct**, which is
 exactly the mistake that puts a system like this into production.
 
-And one found by the sweep that turned out to be the *specification's* fault
-rather than the code's: seed 47 kills three of five nodes, and the two
-survivors disagree. That is not data loss. A five-node quorum promises to
-survive two failures, and a surviving minority cannot elect a leader to learn
-the commit from. The check was wrong, not the protocol.
+**5. The settle detector stopped in the middle of an election.** Found by the
+first full 100,000-seed sweep, at seed 89898. Settling waited for replica
+state to stop *changing* — but a cluster in an election storm also has
+unchanging state, because nothing commits without a leader. Node 4 was stuck
+as a candidate on a short log while node 1 held the complete one, and the
+detector called it settled before the handover finished, reporting a loss
+that had not happened. Fixed by also requiring that the replicas agree, or
+that no live candidate is still trying. *A quiet system and a finished system
+are not the same thing.*
+
+And one that turned out to be the *specification's* fault rather than the
+code's: seed 47 kills three of five nodes, and the two survivors disagree.
+That is not data loss. A five-node quorum promises to survive two failures,
+and a surviving minority cannot elect a leader to learn the commit from. The
+check was wrong, not the protocol.
 
 ## Fights with the borrow checker
 

@@ -5,9 +5,9 @@
 //! If one of these starts passing, mode A has accidentally become safe and
 //! the demo has lost its point. That is why "it broke" is the assertion.
 
-use break_my_database::cluster::{Fault, World, CLIENT};
-use break_my_database::history::ViolationKind;
-use break_my_database::kv::Mode;
+use break_the_database::cluster::{Fault, World, CLIENT};
+use break_the_database::history::ViolationKind;
+use break_the_database::kv::Mode;
 
 /// Shrink a failing scenario down to a reportable seed, the way a fuzzer
 /// would: find the first seed that breaks, and say which seed it was.
@@ -118,7 +118,7 @@ fn a_broken_run_is_reproducible_from_its_share_link() {
     assert!(original.broken());
 
     let link = serde_json::to_string(&original.to_replay()).unwrap();
-    let replay: break_my_database::cluster::Replay = serde_json::from_str(&link).unwrap();
+    let replay: break_the_database::cluster::Replay = serde_json::from_str(&link).unwrap();
     let rebuilt = World::replay(&replay);
 
     assert_eq!(

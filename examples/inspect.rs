@@ -10,8 +10,8 @@
 //! It prints the fault schedule, the state of every replica, the violations,
 //! and the replay payload you can paste into the browser demo.
 
-use break_my_database::chaos;
-use break_my_database::kv::Mode;
+use break_the_database::chaos;
+use break_the_database::kv::Mode;
 
 fn main() {
     let mut args = std::env::args().skip(1);

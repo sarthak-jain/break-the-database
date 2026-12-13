@@ -1,12 +1,12 @@
 [package]
-name = "break-my-database"
+name = "break-the-database"
 version = "0.1.0"
 edition = "2021"
 description = "A 5-node replicated key-value store you can break from a browser tab."
 license = "MIT OR Apache-2.0"
 readme = "README.md"
 # TODO: point this at your repo once it's pushed.
-repository = "https://github.com/CHANGE-ME/break-my-database"
+repository = "https://github.com/CHANGE-ME/break-the-database"
 keywords = ["distributed-systems", "replication", "quorum", "simulation", "wasm"]
 
 [dependencies]

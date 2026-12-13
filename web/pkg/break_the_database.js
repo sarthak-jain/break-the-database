@@ -1,4 +1,4 @@
-/* @ts-self-types="./break_my_database.d.ts" */
+/* @ts-self-types="./break_the_database.d.ts" */
 
 /**
  * The handle JavaScript holds. One owner all the way down: JS owns the
@@ -237,7 +237,7 @@ function __wbg_get_imports() {
     };
     return {
         __proto__: null,
-        "./break_my_database_bg.js": import0,
+        "./break_the_database_bg.js": import0,
     };
 }
 
@@ -429,7 +429,7 @@ async function __wbg_init_once(module_or_path) {
     }
 
     if (module_or_path === undefined) {
-        module_or_path = new URL('break_my_database_bg.wasm', import.meta.url);
+        module_or_path = new URL('break_the_database_bg.wasm', import.meta.url);
     }
     const imports = __wbg_get_imports();
 

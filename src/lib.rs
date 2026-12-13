@@ -1,4 +1,4 @@
-//! **Break My Database** — a 5-node replicated key-value store you can break
+//! **Break The Database** — a 5-node replicated key-value store you can break
 //! from a browser tab.
 //!
 //! The crate is layered so that the interesting parts never know a browser
