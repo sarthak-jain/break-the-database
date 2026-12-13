@@ -32,3 +32,6 @@ desktop.ini
 # .gitignore; keep it local.
 /data/
 STATUS.md
+
+# Local scaffolding for the first push; delete once the repo is up.
+push-to-github.sh
