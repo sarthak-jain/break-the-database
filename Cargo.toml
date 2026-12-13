@@ -1,0 +1,35 @@
+[package]
+name = "break-my-database"
+version = "0.1.0"
+edition = "2021"
+description = "A 5-node replicated key-value store you can break from a browser tab."
+license = "MIT OR Apache-2.0"
+readme = "README.md"
+# TODO: point this at your repo once it's pushed.
+repository = "https://github.com/CHANGE-ME/break-my-database"
+keywords = ["distributed-systems", "replication", "quorum", "simulation", "wasm"]
+
+[dependencies]
+# default-features = false matters: rand's default features pull in
+# getrandom (OS entropy), which does NOT build for wasm32-unknown-unknown.
+# We never want OS randomness anyway; everything is seeded.
+rand = { version = "0.9", default-features = false }
+rand_chacha = { version = "0.9", default-features = false }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# Browser-only glue. Nothing under src/sim.rs or src/replication/ touches it.
+wasm-bindgen = "0.2"
+serde-wasm-bindgen = "0.6"
+
+[lib]
+# cdylib = the .wasm the browser loads; rlib = normal Rust library so
+# `cargo test` can run 100,000 seeds natively at full speed.
+crate-type = ["cdylib", "rlib"]
+
+[profile.release]
+# Small .wasm. No `panic = "abort"`: Cargo ignores it for test binaries and
+# warns, and `cargo test --release` is how we run the 100k-seed sweep.
+opt-level = "s"
+lto = true
+codegen-units = 1

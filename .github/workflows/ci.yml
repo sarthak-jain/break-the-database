@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTFLAGS: -D warnings
+
+jobs:
+  test:
+    name: test + clippy + fmt
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+          targets: wasm32-unknown-unknown
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Formatting
+        run: cargo fmt --all -- --check
+
+      - name: Clippy
+        run: cargo clippy --all-targets -- -D warnings
+
+      - name: Unit and integration tests
+        run: cargo test --all-targets
+
+      # The browser bundle has to keep compiling for wasm32, which is a
+      # different target with different constraints - notably that `getrandom`
+      # has no OS entropy source there. Catching that here rather than when
+      # the demo 404s is the point.
+      - name: Check the wasm target still builds
+        run: cargo check --lib --target wasm32-unknown-unknown
+
+  sweep:
+    name: deterministic simulation sweep
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+
+      # The claim the demo makes in public, re-tested on every push. Release
+      # mode because 10,000 seeds in a debug build is minutes, not seconds.
+      # The 100,000-seed run is a local/manual thing; see README.
+      - name: Mode B must not lose acknowledged writes
+        env:
+          BMD_SEEDS: 10000
+        run: cargo test --release --test mode_b_is_safe -- --nocapture
+
+      - name: Mode A must still be breakable
+        run: cargo test --release --test mode_a_loses_writes -- --nocapture

@@ -1,0 +1,34 @@
+# Rust build output. Builds happen in WSL with CARGO_TARGET_DIR pointing at
+# the Linux filesystem, but a stray Windows-side target/ shows up too.
+/target/
+target/
+
+# NOTE: web/pkg/ is deliberately NOT ignored. GitHub Pages serves static
+# files and does not run wasm-pack, so the generated .wasm and its JS glue
+# have to be committed for the live demo to work. wasm-pack writes its own
+# `web/pkg/.gitignore` containing `*` on every build - `build-wasm.sh`
+# deletes it. If the demo 404s on the .wasm, that file came back.
+
+# Editors
+.idea/workspace.xml
+.idea/shelf/
+.idea/tasks.xml
+.idea/usage.statistics.xml
+.idea/dictionaries/
+.idea/httpRequests/
+*.iml.bak
+.vscode/
+*.swp
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Private planning notes - NOT for a public repo. The spec doc contains
+# career strategy, interview framing, references to other private projects
+# and clean-room constraints. It was staged before this repo had a
+# .gitignore; keep it local.
+/data/
+STATUS.md

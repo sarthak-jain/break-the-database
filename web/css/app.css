@@ -1,0 +1,320 @@
+/* Break My Database - UI styles.
+   Dark by default because the thing on screen is a network diagram with
+   glowing packets, and that reads badly on white. One accent (amber) for
+   "leader", one for "client" (blue), green for agreement, red for a
+   violation. Nothing is communicated by colour alone: every state also has
+   a letter, a glyph or a word next to it. */
+
+:root {
+  --bg:        #0b0f14;
+  --bg-raise:  #121821;
+  --bg-sunk:   #080b10;
+  --line:      #1e2a37;
+  --line-soft: #172230;
+
+  --ink:       #e6edf3;
+  --ink-dim:   #9aa8b6;
+  --ink-faint: #6b7a8a;
+
+  --leader:    #f0b429;
+  --candidate: #a78bfa;
+  --follower:  #46566a;
+  --client:    #58a6ff;
+  --good:      #3fb950;
+  --bad:       #f85149;
+  --warn:      #d9822b;
+
+  --radius: 10px;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto,
+          "Helvetica Neue", Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+h1, h2 { margin: 0; font-weight: 600; letter-spacing: -0.01em; }
+
+/* ---------------------------------------------------------------- banner */
+
+.banner {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--bad);
+  color: #1a0505;
+  box-shadow: 0 2px 20px rgba(248, 81, 73, 0.35);
+}
+.banner-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0.7rem 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.banner-text { flex: 1; min-width: 0; }
+.banner-text strong { font-size: 1.05rem; margin-right: 0.5rem; }
+.banner-text span { opacity: 0.92; }
+
+/* ---------------------------------------------------------------- topbar */
+
+.topbar {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 1.75rem 1.25rem 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+.brand h1 { font-size: 1.65rem; }
+.tagline {
+  margin: 0.4rem 0 0;
+  color: var(--ink-dim);
+  max-width: 46ch;
+}
+
+.modes { display: flex; gap: 0.5rem; }
+.mode-btn {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.6rem 0.9rem;
+  text-align: left;
+  background: var(--bg-raise);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--ink-dim);
+  cursor: pointer;
+  font: inherit;
+  transition: border-color 120ms, background 120ms, color 120ms;
+}
+.mode-btn:hover { border-color: #2d3d4f; }
+.mode-btn[aria-pressed="true"] {
+  background: #16202c;
+  border-color: var(--client);
+  color: var(--ink);
+}
+.mode-name { font-weight: 600; }
+.mode-sub { font-size: 0.8rem; color: var(--ink-faint); }
+.mode-verdict {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+}
+.mode-verdict-bad  { color: var(--bad); }
+.mode-verdict-good { color: var(--good); }
+
+/* ---------------------------------------------------------------- layout */
+
+.layout {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 1.25rem 2rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  grid-template-areas: "stage side" "controls side";
+  gap: 1.25rem;
+  align-items: start;
+}
+.stage    { grid-area: stage; }
+.side     { grid-area: side; display: grid; gap: 1rem; }
+.controls { grid-area: controls; display: grid; gap: 1.25rem; }
+
+@media (max-width: 960px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "stage" "side" "controls";
+  }
+}
+
+/* ----------------------------------------------------------------- stage */
+
+.stage {
+  background: var(--bg-sunk);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+#canvas { display: block; width: 100%; height: 460px; }
+@media (max-width: 640px) { #canvas { height: 380px; } }
+
+.stage-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+  padding: 0.6rem 0.8rem;
+  border-top: 1px solid var(--line);
+  background: var(--bg-raise);
+}
+.spacer { flex: 1; }
+.clock, .seedbox { color: var(--ink-dim); font-size: 0.85rem; }
+
+.slider { display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: var(--ink-dim); }
+.slider input { width: 130px; accent-color: var(--client); }
+.slider output { color: var(--ink); min-width: 2.5em; text-align: right; }
+.unit { color: var(--ink-faint); font-size: 0.78rem; }
+
+/* --------------------------------------------------------------- buttons */
+
+.btn {
+  padding: 0.42rem 0.75rem;
+  background: #19222d;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: background 120ms, border-color 120ms;
+}
+.btn:hover  { background: #202c3a; border-color: #2d3d4f; }
+.btn:active { transform: translateY(1px); }
+.btn-quiet  { background: transparent; color: var(--ink-dim); }
+.btn-good   { border-color: #27512f; color: #7ee094; }
+.btn-good:hover { background: #142a1a; }
+.btn-accent { border-color: #7a5a12; color: var(--leader); }
+.btn-accent:hover { background: #2a2110; }
+.btn-light  { background: #1a0505; color: #ffe9e7; border-color: #3d0f0c; }
+.btn-light:hover { background: #2a0a08; }
+.btn[aria-pressed="true"] { border-color: var(--warn); color: var(--leader); }
+
+.btnrow { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+:is(button, input, a):focus-visible {
+  outline: 2px solid var(--client);
+  outline-offset: 2px;
+}
+
+/* ----------------------------------------------------------------- cards */
+
+.card {
+  background: var(--bg-raise);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 0.9rem 1rem;
+}
+.card h2 {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-faint);
+  margin-bottom: 0.6rem;
+}
+.note { margin: 0.6rem 0 0; font-size: 0.8rem; color: var(--ink-faint); line-height: 1.45; }
+.hint { color: var(--ink-faint); font-weight: 400; }
+
+.verdict-row { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; }
+.verdict .label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-faint); }
+.big { font-size: 1.9rem; font-weight: 600; line-height: 1; }
+.verdict.agreed    { border-color: #27512f; }
+.verdict.disagreed { border-color: #5c1d1a; }
+.verdict.agreed .big    { color: var(--good); }
+.verdict.disagreed .big { color: var(--bad); }
+
+/* -------------------------------------------------------------- nodelist */
+
+.nodelist { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.3rem; }
+.nodelist li {
+  display: grid;
+  grid-template-columns: 1.4rem 4.6rem 1fr auto;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.4rem;
+  border-radius: 6px;
+  background: #0f151d;
+  font-size: 0.82rem;
+}
+.nodelist .nid { font-family: var(--mono); color: var(--ink-faint); }
+.nodelist .role { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
+.role-leader    { color: var(--leader); }
+.role-candidate { color: var(--candidate); }
+.role-follower  { color: var(--ink-faint); }
+.role-down      { color: var(--bad); }
+.nodelist .meta { color: var(--ink-faint); font-family: var(--mono); font-size: 0.75rem; }
+.nodelist .val  { font-family: var(--mono); font-weight: 600; }
+.val-ok  { color: var(--good); }
+.val-bad { color: var(--bad); }
+.val-none { color: var(--ink-faint); }
+
+/* ----------------------------------------------------------------- stats */
+
+.stats { margin: 0; display: grid; gap: 0.3rem; }
+.stats > div { display: flex; justify-content: space-between; gap: 0.75rem; font-size: 0.82rem; }
+.stats dt { color: var(--ink-dim); }
+.stats dd { margin: 0; color: var(--ink); }
+
+/* ------------------------------------------------------------ violations */
+
+.violations { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; max-height: 260px; overflow-y: auto; }
+.violations .none { color: var(--ink-faint); font-size: 0.82rem; }
+.violations li.v {
+  padding: 0.5rem 0.6rem;
+  border-left: 3px solid var(--bad);
+  background: #190d0c;
+  border-radius: 0 6px 6px 0;
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+.violations .vkind {
+  display: block;
+  font-weight: 600;
+  color: #ff9d96;
+  margin-bottom: 0.15rem;
+}
+.violations .vat { color: var(--ink-faint); font-family: var(--mono); }
+
+/* -------------------------------------------------------------- controls */
+
+.control-group h2 {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-faint);
+  margin-bottom: 0.55rem;
+}
+.nodefaults { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.nodechip {
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.5rem 0.6rem;
+  background: var(--bg-raise);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  min-width: 7.5rem;
+}
+.nodechip .who { font-family: var(--mono); font-size: 0.78rem; color: var(--ink-dim); }
+.nodechip .pair { display: flex; gap: 0.3rem; }
+.nodechip .btn { flex: 1; padding: 0.3rem 0.4rem; font-size: 0.78rem; }
+
+/* ------------------------------------------------------------------ foot */
+
+.foot {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 1.25rem 3rem;
+  color: var(--ink-faint);
+  font-size: 0.82rem;
+  max-width: 80ch;
+}
+.boot-error { color: var(--bad); font-family: var(--mono); }
+
+/* People who ask for less motion get a static diagram that still updates;
+   the packets simply stop flying. */
+@media (prefers-reduced-motion: reduce) {
+  .btn:active { transform: none; }
+}

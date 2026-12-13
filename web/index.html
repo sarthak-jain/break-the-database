@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Break My Database</title>
+<meta name="description" content="A 5-node replicated database running in your browser. Kill nodes, cut the network, and try to make it lose a write you were told was saved.">
+<meta property="og:title" content="Break My Database">
+<meta property="og:description" content="A 5-node replicated database running in your browser. Try to make it lose a write.">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<!-- Announced to screen readers and shown as a red bar when the checker
+     catches the cluster losing data. -->
+<div id="banner" class="banner" role="alert" aria-live="assertive" hidden>
+  <div class="banner-inner">
+    <div class="banner-text">
+      <strong id="banner-title">You broke it.</strong>
+      <span id="banner-detail"></span>
+    </div>
+    <button id="copy-bug" class="btn btn-light">Copy link to this bug</button>
+  </div>
+</div>
+
+<header class="topbar">
+  <div class="brand">
+    <h1>Break My Database</h1>
+    <p class="tagline">Five replicas, one client, and every fault button I could think of.
+      Make it lose a write it told the client was saved.</p>
+  </div>
+
+  <div class="modes" role="group" aria-label="Replication mode">
+    <button id="mode-a" class="mode-btn" aria-pressed="true">
+      <span class="mode-name">Mode A</span>
+      <span class="mode-sub">async primary-backup</span>
+      <span class="mode-verdict mode-verdict-bad">breakable</span>
+    </button>
+    <button id="mode-b" class="mode-btn" aria-pressed="false">
+      <span class="mode-name">Mode B</span>
+      <span class="mode-sub">majority quorum + terms</span>
+      <span class="mode-verdict mode-verdict-good">should hold</span>
+    </button>
+  </div>
+</header>
+
+<main class="layout">
+
+  <section class="stage" aria-label="Cluster view">
+    <canvas id="canvas" role="img"
+            aria-label="Animated diagram of a client and five database replicas exchanging messages. The same information is listed in text under Replicas."></canvas>
+
+    <div class="stage-bar">
+      <button id="playpause" class="btn" aria-pressed="false">Pause</button>
+
+      <label class="slider">
+        <span>Speed</span>
+        <input id="speed" type="range" min="1" max="300" value="60"
+               aria-describedby="speed-value">
+        <output id="speed-value" class="mono">60</output>
+        <span class="unit">events&nbsp;/&nbsp;frame</span>
+      </label>
+
+      <div class="spacer"></div>
+
+      <span class="clock mono" aria-label="Simulated clock">
+        t=<span id="clock">0</span>ms
+      </span>
+      <span class="seedbox mono">seed <span id="seed">0</span></span>
+      <button id="newseed" class="btn btn-quiet">New seed</button>
+    </div>
+  </section>
+
+  <aside class="side" aria-label="Status">
+
+    <div class="card verdict" id="verdict-card">
+      <div class="verdict-row">
+        <span class="label">Client was promised</span>
+        <span id="should-be" class="big mono">&mdash;</span>
+      </div>
+      <p id="verdict-note" class="note">
+        Every replica should hold this value once the dust settles.
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>Replicas</h2>
+      <ul id="nodelist" class="nodelist"></ul>
+    </div>
+
+    <div class="card">
+      <h2>Counters</h2>
+      <dl class="stats">
+        <div><dt>Writes acknowledged</dt><dd id="st-writes" class="mono">0</dd></div>
+        <div><dt>Reads answered</dt><dd id="st-reads" class="mono">0</dd></div>
+        <div><dt>Timed out <span class="hint">(unknown)</span></dt><dd id="st-unknown" class="mono">0</dd></div>
+        <div><dt>Messages delivered</dt><dd id="st-delivered" class="mono">0</dd></div>
+        <div><dt>Messages lost</dt><dd id="st-dropped" class="mono">0</dd></div>
+      </dl>
+    </div>
+
+    <div class="card">
+      <h2>Violations</h2>
+      <ul id="violations" class="violations">
+        <li class="none">None yet. Keep trying.</li>
+      </ul>
+    </div>
+  </aside>
+
+  <section class="controls" aria-label="Fault injection">
+    <div class="control-group">
+      <h2>Break one node</h2>
+      <div id="nodefaults" class="nodefaults"></div>
+    </div>
+
+    <div class="control-group">
+      <h2>Break the network</h2>
+      <div class="btnrow">
+        <button class="btn" data-fault="split">Split 0,1 | 2,3,4</button>
+        <button class="btn" data-fault="drop">Drop 30% of packets</button>
+        <button class="btn" data-fault="slow">Slow every link +80ms</button>
+        <button class="btn" data-fault="isolate-client">Cut the client off</button>
+      </div>
+    </div>
+
+    <div class="control-group">
+      <h2>Then</h2>
+      <div class="btnrow">
+        <button class="btn btn-good" data-fault="heal">Heal everything</button>
+        <button class="btn btn-accent" id="prove">Settle &amp; check</button>
+        <button class="btn btn-quiet" id="share">Copy share link</button>
+      </div>
+      <p class="note">
+        <strong>Settle &amp; check</strong> heals every fault, lets the cluster go quiet,
+        then compares all five replicas against what the client was promised. It catches
+        a write that vanished even if nobody ever read it back.
+      </p>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>
+    The whole cluster &mdash; five replicas, the client, the network, the clock &mdash; is
+    one deterministic Rust simulation compiled to WebAssembly. Nothing here talks to a
+    server. That is why a share link is a reproducible bug report: the seed plus your
+    clicks <em>are</em> the run.
+  </p>
+  <p id="boot-error" class="boot-error" hidden></p>
+</footer>
+
+<script type="module" src="js/app.js"></script>
+<noscript><p class="boot-error">This demo is a WebAssembly simulation and needs JavaScript.</p></noscript>
+</body>
+</html>
